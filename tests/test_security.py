@@ -1,6 +1,7 @@
 """Security regression tests for issues found in the 2026-02-06 audit."""
 
 import pytest
+from pydantic import ValidationError
 
 from asu.build_request import BuildRequest
 from asu.config import settings
@@ -105,6 +106,30 @@ def test_repo_url_rejects_no_scheme():
             target="testtarget/testsubtarget",
             profile="testprofile",
             repositories={"repo": "example.com/repo"},
+        )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/allowed/../evil/feed",
+        "https://example.com/allowed/feed/..",
+        "https://example.com/allowed/..?x",
+        "https://example.com/allowed/%2E%2e/evil/feed",
+        "https://example.com/allowed/%252e%252e/evil/feed",
+        "https://example.com/allowed/..%2fevil/feed",
+        "https://example.com/allowed/x;%2f..%2f..%2fevil",
+        "https://example.com/allowed/..\\evil/feed",
+        "https://user@example.com/allowed/feed",
+    ],
+)
+def test_repo_url_rejects_prefix_escape(url):
+    with pytest.raises(ValidationError):
+        BuildRequest(
+            version="1.2.3",
+            target="testtarget/testsubtarget",
+            profile="testprofile",
+            repositories={"repo": url},
         )
 
 

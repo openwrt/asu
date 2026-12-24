@@ -338,12 +338,18 @@ def run_cmd(
         with TarFile(fileobj=BytesIO(b"".join(container_tar))) as tar_file:
             uuid: int = getuid()
             ugid: int = getgid()
+            members = []
             for member in tar_file:
+                # Links could redirect writes into the directories of other builds
+                if not (member.isfile() or member.isdir()):
+                    log.warning(f"Skipping non-regular file {member.name}")
+                    continue
                 # Fix the owner of the copied files, change to "us".
                 member.uid = uuid
                 member.gid = ugid
                 member.mode = 0o755 if member.isdir() else 0o644
-            tar_file.extractall(copy[1], filter="data")
+                members.append(member)
+            tar_file.extractall(copy[1], members=members, filter="data")
 
     return returncode, stdout, stderr
 

@@ -16,7 +16,7 @@ def is_repo_allowed(repo_url: str, allow_list: list[str]) -> bool:
         allowed_parsed = urlparse(allowed)
         if (
             parsed.scheme == allowed_parsed.scheme
-            and parsed.hostname == allowed_parsed.hostname
+            and parsed.netloc.lower() == allowed_parsed.netloc.lower()
             and parsed.path.startswith(allowed_parsed.path.rstrip("/") + "/")
         ):
             return True

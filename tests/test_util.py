@@ -419,6 +419,40 @@ def test_run_cmd_rejects_tar_path_traversal(tmp_path, monkeypatch):
     assert not (tmp_path / "etc" / "malicious").exists()
 
 
+def test_run_cmd_skips_links(tmp_path):
+    """Links from the container must not allow writes into other builds."""
+    import io
+    import tarfile
+    from unittest.mock import MagicMock
+
+    victim = tmp_path / "victim" / "image.bin"
+    victim.parent.mkdir()
+    victim.write_bytes(b"good")
+
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for name, link_type, target in (
+            ("build/dir", tarfile.SYMTYPE, "../victim"),
+            ("build/hard", tarfile.LNKTYPE, "victim/image.bin"),
+        ):
+            link = tarfile.TarInfo(name)
+            link.type, link.linkname = link_type, target
+            tar.addfile(link)
+        for name in "build/dir/image.bin", "build/hard":
+            info = tarfile.TarInfo(name)
+            info.size = 4
+            tar.addfile(info, io.BytesIO(b"evil"))
+
+    mock_container = MagicMock()
+    mock_container.exec_run.return_value = (0, (b"ok", b""))
+    mock_container.get_archive.return_value = (iter([buf.getvalue()]), None)
+
+    run_cmd(mock_container, ["echo"], copy=["/build", str(tmp_path)])
+
+    assert victim.read_bytes() == b"good"
+    assert (tmp_path / "build" / "dir" / "image.bin").read_bytes() == b"evil"
+
+
 def test_parse_manifest_opkg():
     manifest = parse_manifest("test - 1.0\ntest2 - 2.0\ntest3 - 3.0\ntest4 - 3.0\n")
 
@@ -461,6 +495,11 @@ def test_is_repo_allowed_exact_host_no_path():
     allow = ["https://downloads.openwrt.org/releases"]
     assert not is_repo_allowed("https://downloads.openwrt.org/snapshots", allow)
     assert is_repo_allowed("https://downloads.openwrt.org/releases/23.05", allow)
+
+
+def test_is_repo_allowed_port_mismatch():
+    allow = ["https://example.com/allowed/"]
+    assert not is_repo_allowed("https://example.com:8443/allowed/feed", allow)
 
 
 def test_parse_manifest_apk():

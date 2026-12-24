@@ -8,7 +8,8 @@ STRING_PATTERN = r"^[\w.,-]*$"
 TARGET_PATTERN = r"^[\w]*/[\w]*$"
 PKG_VERSION_PATTERN = r"^[\w+.,~-]*$"
 REPO_NAME_PATTERN = r"^[\w.-]+$"
-REPO_URL_PATTERN = r"^https?://\S+$"
+# No dot segments, percent-encoding or userinfo: clients resolve these differently
+REPO_URL_PATTERN = r"^https?://[\w.-]+(:\d+)?(/[\w~+-][\w.~+-]*)+/?$"
 
 
 class BuildRequest(BaseModel):
