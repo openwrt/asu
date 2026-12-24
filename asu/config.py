@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     max_custom_rootfs_size_mb: int = 1024
     max_defaults_length: int = 20480
     repository_allow_list: list = []
+    repository_keys: list = []
     base_container: str = "ghcr.io/openwrt/imagebuilder"
     container_identity: str = ""
     branches: dict = {

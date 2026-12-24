@@ -189,9 +189,10 @@ class BuildRequest(BaseModel):
     repository_keys: Annotated[
         list[str],
         Field(
+            deprecated=True,
             description="""
-                    Verfication keys for the additional repositories.
-                """.strip(),
+                Ignored, the server only trusts its own configured keys.
+            """.strip(),
         ),
     ] = []
     client: Annotated[

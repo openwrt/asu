@@ -98,6 +98,7 @@ def app(redis_server, test_path, monkeypatch, upstream):
 
     saved_upstream_url = settings.upstream_url
     saved_repository_allow_list = settings.repository_allow_list
+    saved_repository_keys = settings.repository_keys
 
     settings.public_path = Path(test_path) / "public"
     settings.store_backend = "local"
@@ -121,6 +122,7 @@ def app(redis_server, test_path, monkeypatch, upstream):
 
     settings.upstream_url = saved_upstream_url
     settings.repository_allow_list = saved_repository_allow_list
+    settings.repository_keys = saved_repository_keys
 
 
 class DebugTestClient(TestClient):

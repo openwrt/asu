@@ -95,9 +95,9 @@ def inject_files(container, build_request, job=None, apk_mode: bool | None = Non
     Args:
         apk_mode: Pre-detected package manager mode (avoids redundant detection).
     """
-    if build_request.repository_keys:
+    if build_request.repositories:
         files = {}
-        for i, key in enumerate(build_request.repository_keys):
+        for i, key in enumerate(settings.repository_keys):
             if key.strip().startswith("-----BEGIN"):
                 files[f"keys/custom-{i}.pem"] = key
             else:

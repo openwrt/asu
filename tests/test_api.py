@@ -245,8 +245,8 @@ def test_api_build_request_hash(client):
         profile="testprofile",
     )
 
-    case12hash = "1c4a79c6b711a576996cf9a5e7046a4581008c4466574096266f0e6ea4208fbc"
-    case34hash = "c5a849e05b60611b465042594fc3489a44f7695c3d09e36433a577ee772ad7b7"
+    case12hash = "06efcf8a50f0b727bfda3fd5a32b47aad66f19ce7607a1e8202daf25d2cf9407"
+    case34hash = "6ece00f9b2a994a3aa0f8653dcd650d680586a0ea5fc8c33bd1b7b349ebd75b5"
 
     # Case 1 - diff_packages=True, first package ordering
     json["diff_packages"] = True
@@ -755,7 +755,7 @@ def test_api_build_defaults_filled_allowed(app):
     data = response.json()
     assert (
         data["request_hash"]
-        == "ba50558496f8fead41e8d5bc72afd1ad7d27bc053afb550a8bf6ee3bbcc64952"
+        == "31cc3a0623a5330c54037263881bf829f27c68b113cb4da85e6a690c1ab11a49"
     )
 
 
@@ -810,6 +810,12 @@ def test_api_build_libremesh_apk(app):
     """Build with LibreMesh apk repository (25.12.2, x86/64)."""
     settings.upstream_url = "https://downloads.openwrt.org"
     settings.repository_allow_list = ["https://raw.githubusercontent.com/libremesh/"]
+    settings.repository_keys = [
+        "-----BEGIN PUBLIC KEY-----\n"
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdFJZ2qVti49Ol8LJZYuxgOCLowBS\n"
+        "8bI86a7zqhSbs5yon3JON7Yee7CQOgqwPOX5eMALGOu8iFGAqIRx5YjfYA==\n"
+        "-----END PUBLIC KEY-----\n"
+    ]
     client = TestClient(app)
     response = client.post(
         "/api/v1/build",
@@ -821,12 +827,6 @@ def test_api_build_libremesh_apk(app):
             repositories={
                 "libremesh": "https://raw.githubusercontent.com/libremesh/lime-feed/gh-pages/master/openwrt-25.12/x86_64/packages.adb",
             },
-            repository_keys=[
-                "-----BEGIN PUBLIC KEY-----\n"
-                "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdFJZ2qVti49Ol8LJZYuxgOCLowBS\n"
-                "8bI86a7zqhSbs5yon3JON7Yee7CQOgqwPOX5eMALGOu8iFGAqIRx5YjfYA==\n"
-                "-----END PUBLIC KEY-----\n"
-            ],
             repositories_mode="append",
         ),
     )
@@ -843,6 +843,9 @@ def test_api_build_libremesh_opkg(app):
     """Build with LibreMesh opkg repository (23.05.5, ath79)."""
     settings.upstream_url = "https://downloads.openwrt.org"
     settings.repository_allow_list = ["https://raw.githubusercontent.com/libremesh/"]
+    settings.repository_keys = [
+        "RWSnGzyChavSiyQ+vLk3x7F0NqcLa4kKyXCdriThMhO78ldHgxGljM/8",
+    ]
     client = TestClient(app)
     response = client.post(
         "/api/v1/build",
@@ -854,9 +857,6 @@ def test_api_build_libremesh_opkg(app):
             repositories={
                 "libremesh": "https://raw.githubusercontent.com/libremesh/lime-feed/gh-pages/2024.1",
             },
-            repository_keys=[
-                "RWSnGzyChavSiyQ+vLk3x7F0NqcLa4kKyXCdriThMhO78ldHgxGljM/8",
-            ],
             repositories_mode="append",
         ),
     )
@@ -873,6 +873,12 @@ def test_api_build_freifunk_apk(app):
     """Build with Freifunk Weimarnetz apk repository (25.12.2, ath79)."""
     settings.upstream_url = "https://downloads.openwrt.org"
     settings.repository_allow_list = ["https://buildbot.weimarnetz.de/"]
+    settings.repository_keys = [
+        "-----BEGIN PUBLIC KEY-----\n"
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzZWFJBl7JU/XlRXaU4duMoqnu/L1\n"
+        "aPZGMO349gtL2Wt3eo8fC2qcbnXV2FdcPXaySeY4RmbrlG1ehDonJfW7Jg==\n"
+        "-----END PUBLIC KEY-----\n"
+    ]
     client = TestClient(app)
     response = client.post(
         "/api/v1/build",
@@ -884,12 +890,6 @@ def test_api_build_freifunk_apk(app):
             repositories={
                 "weimarnetz": "https://buildbot.weimarnetz.de/builds/brauhaus/packages/stable/25.12/ath79/generic/weimarnetz_packages/packages.adb",
             },
-            repository_keys=[
-                "-----BEGIN PUBLIC KEY-----\n"
-                "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzZWFJBl7JU/XlRXaU4duMoqnu/L1\n"
-                "aPZGMO349gtL2Wt3eo8fC2qcbnXV2FdcPXaySeY4RmbrlG1ehDonJfW7Jg==\n"
-                "-----END PUBLIC KEY-----\n"
-            ],
             repositories_mode="append",
         ),
     )
@@ -906,6 +906,9 @@ def test_api_build_freifunk_opkg(app):
     """Build with Freifunk Weimarnetz opkg repository (24.10.6, ath79)."""
     settings.upstream_url = "https://downloads.openwrt.org"
     settings.repository_allow_list = ["https://buildbot.weimarnetz.de/"]
+    settings.repository_keys = [
+        "RWRIR91gqalV7vnWiH8RjngeXUohKt0VMGPVHNYPVPX3Ala/k6tdjuWC",
+    ]
     client = TestClient(app)
     response = client.post(
         "/api/v1/build",
@@ -917,9 +920,6 @@ def test_api_build_freifunk_opkg(app):
             repositories={
                 "weimarnetz": "https://buildbot.weimarnetz.de/builds/brauhaus/packages/stable/24.10/ath79/generic/weimarnetz_packages",
             },
-            repository_keys=[
-                "RWRIR91gqalV7vnWiH8RjngeXUohKt0VMGPVHNYPVPX3Ala/k6tdjuWC",
-            ],
             repositories_mode="append",
         ),
     )

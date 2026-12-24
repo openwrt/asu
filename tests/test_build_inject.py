@@ -11,6 +11,9 @@ from unittest.mock import MagicMock, patch
 
 from asu.build import _make_tar, inject_files
 from asu.build_request import BuildRequest
+from asu.config import settings
+
+REPOSITORIES = {"custom": "https://example.com/feed"}
 
 
 def _extract_tar(data: bytes) -> dict[str, str]:
@@ -98,20 +101,20 @@ def test_inject_files_with_repositories(mock_detect):
     container.put_archive.assert_not_called()
 
 
-def test_inject_files_with_usign_keys():
+def test_inject_files_with_usign_keys(monkeypatch):
     """usign keys go to /builder/keys/."""
     container = MagicMock()
     key_data = base64.b64encode(b"\x00" * 42).decode()
+    monkeypatch.setattr(settings, "repository_keys", [key_data])
     request = BuildRequest(
         version="1.2.3",
         target="testtarget/testsubtarget",
         profile="testprofile",
-        repository_keys=[key_data],
+        repositories=REPOSITORIES,
     )
-    inject_files(container, request)
-    container.put_archive.assert_called_once()
+    inject_files(container, request, apk_mode=False)
 
-    call_args = container.put_archive.call_args
+    call_args = container.put_archive.call_args_list[0]
     assert call_args[0][0] == "/builder/"
     files = _extract_tar(call_args[0][1])
     key_files = [f for f in files if f.startswith("keys/")]
@@ -119,20 +122,20 @@ def test_inject_files_with_usign_keys():
     assert key_data in files[key_files[0]]
 
 
-def test_inject_files_with_pem_keys():
+def test_inject_files_with_pem_keys(monkeypatch):
     """PEM keys also go to /builder/keys/."""
     container = MagicMock()
     pem_key = "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZI...\n-----END PUBLIC KEY-----\n"
+    monkeypatch.setattr(settings, "repository_keys", [pem_key])
     request = BuildRequest(
         version="25.12.2",
         target="testtarget/testsubtarget",
         profile="testprofile",
-        repository_keys=[pem_key],
+        repositories=REPOSITORIES,
     )
-    inject_files(container, request)
-    container.put_archive.assert_called_once()
+    inject_files(container, request, apk_mode=False)
 
-    call_args = container.put_archive.call_args
+    call_args = container.put_archive.call_args_list[0]
     assert call_args[0][0] == "/builder/"
     files = _extract_tar(call_args[0][1])
     pem_files = [f for f in files if f.endswith(".pem")]
@@ -140,37 +143,55 @@ def test_inject_files_with_pem_keys():
     assert pem_key in files[pem_files[0]]
 
 
-def test_inject_files_mixed_keys():
-    """Both PEM and usign keys in one request go to /builder/keys/."""
+def test_inject_files_mixed_keys(monkeypatch):
+    """Both PEM and usign keys go to /builder/keys/."""
     container = MagicMock()
     pem_key = "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZI...\n-----END PUBLIC KEY-----\n"
     usign_key = base64.b64encode(b"\x00" * 42).decode()
+    monkeypatch.setattr(settings, "repository_keys", [pem_key, usign_key])
     request = BuildRequest(
         version="25.12.2",
         target="testtarget/testsubtarget",
         profile="testprofile",
-        repository_keys=[pem_key, usign_key],
+        repositories=REPOSITORIES,
     )
-    inject_files(container, request)
-    container.put_archive.assert_called_once()
+    inject_files(container, request, apk_mode=False)
 
-    call_args = container.put_archive.call_args
+    call_args = container.put_archive.call_args_list[0]
     assert call_args[0][0] == "/builder/"
     files = _extract_tar(call_args[0][1])
     assert len(files) == 2
 
 
 @patch("asu.build._detect_apk_mode", return_value=False)
-def test_inject_files_defaults_and_keys(mock_detect):
+def test_inject_files_defaults_and_keys(mock_detect, monkeypatch):
     """Multiple inject types should result in multiple put_archive calls."""
     container = MagicMock()
     key_data = base64.b64encode(b"\x00" * 42).decode()
+    monkeypatch.setattr(settings, "repository_keys", [key_data])
     request = BuildRequest(
         version="1.2.3",
         target="testtarget/testsubtarget",
         profile="testprofile",
         defaults="echo test",
-        repository_keys=[key_data],
+        repositories=REPOSITORIES,
     )
     inject_files(container, request)
-    assert container.put_archive.call_count == 2
+    assert container.put_archive.call_count == 3
+
+
+def test_inject_files_ignores_client_keys(monkeypatch):
+    """Only keys configured on the server are trusted."""
+    monkeypatch.setattr(settings, "repository_keys", [])
+    container = MagicMock()
+    request = BuildRequest(
+        version="1.2.3",
+        target="testtarget/testsubtarget",
+        profile="testprofile",
+        repositories=REPOSITORIES,
+        repository_keys=[base64.b64encode(b"\x00" * 42).decode()],
+    )
+    inject_files(container, request, apk_mode=False)
+    container.put_archive.assert_called_once()
+    files = _extract_tar(container.put_archive.call_args[0][1])
+    assert list(files) == ["repositories.conf"]

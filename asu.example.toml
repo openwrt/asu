@@ -40,3 +40,15 @@ job_timeout = "10m"
 #     "https://feed.libremesh.org/",
 #     "https://buildbot.weimarnetz.de/",
 # ]
+
+# Public keys trusted to sign the repositories above, usign (opkg) or PEM (apk).
+# Keys sent by clients are ignored.
+# repository_keys = [
+#     "RWSnGzyChavSiyQ+vLk3x7F0NqcLa4kKyXCdriThMhO78ldHgxGljM/8",
+#     """
+# -----BEGIN PUBLIC KEY-----
+# MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdFJZ2qVti49Ol8LJZYuxgOCLowBS
+# 8bI86a7zqhSbs5yon3JON7Yee7CQOgqwPOX5eMALGOu8iFGAqIRx5YjfYA==
+# -----END PUBLIC KEY-----
+# """,
+# ]

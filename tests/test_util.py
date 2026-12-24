@@ -71,7 +71,7 @@ def test_get_request_hash():
 
     assert (
         get_request_hash(request)
-        == "525e19496bd8d47b9b63aa5fb2b2f5da467558893d39a42eb32210007fd57800"
+        == "456906db06c6f566c45cfe2e2f378c4280f35ff1300351a3daf95277161efb60"
     )
 
 
